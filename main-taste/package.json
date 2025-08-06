@@ -1,0 +1,41 @@
+{
+  "name": "main-taste-restaurant-system",
+  "version": "1.0.0",
+  "description": "Smart Restaurant Management System - Complete MERN Stack Application",
+  "main": "index.js",
+  "scripts": {
+    "install-all": "npm run install-backend && npm run install-frontend",
+    "install-backend": "cd backend && npm install",
+    "install-frontend": "cd frontend && npm install",
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "backend": "cd backend && npm run dev",
+    "frontend": "cd frontend && npm start",
+    "build": "cd frontend && npm run build",
+    "start": "cd backend && npm start",
+    "test": "cd backend && npm test && cd ../frontend && npm test"
+  },
+  "keywords": [
+    "restaurant",
+    "management",
+    "mern",
+    "react",
+    "nodejs",
+    "mongodb",
+    "express",
+    "food",
+    "ordering",
+    "qr-code"
+  ],
+  "author": "Main_Taste Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/main-taste.git"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

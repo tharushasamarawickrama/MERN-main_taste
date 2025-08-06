@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Main_Taste Login Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #667eea; color: white; padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #5a67d8; }
+        .result { margin: 20px 0; padding: 15px; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #b8daff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Main_Taste Login Diagnostic Tool</h1>
+        
+        <div class="form-group">
+            <label>Select Test User:</label>
+            <select id="userSelect" onchange="updateCredentials()">
+                <option value="admin">Admin User</option>
+                <option value="chef">Chef User</option>
+                <option value="staff">Staff User</option>
+                <option value="customer">Customer User</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" id="email" value="admin@maintaste.com">
+        </div>
+
+        <div class="form-group">
+            <label>Password:</label>
+            <input type="password" id="password" value="admin123">
+        </div>
+
+        <button onclick="testLogin()">🔐 Test Login</button>
+        <button onclick="testBackend()">🔧 Test Backend</button>
+        <button onclick="checkUsers()">👥 Check Users in DB</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const users = {
+            admin: { email: 'admin@maintaste.com', password: 'admin123' },
+            chef: { email: 'chef@maintaste.com', password: 'chef123' },
+            staff: { email: 'staff@maintaste.com', password: 'staff123' },
+            customer: { email: 'customer@maintaste.com', password: 'customer123' }
+        };
+
+        function updateCredentials() {
+            const selected = document.getElementById('userSelect').value;
+            document.getElementById('email').value = users[selected].email;
+            document.getElementById('password').value = users[selected].password;
+        }
+
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="${type}">${message}</div>`;
+        }
+
+        async function testBackend() {
+            try {
+                showResult('🔄 Testing backend connection...', 'info');
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'OPTIONS'
+                });
+                showResult('✅ Backend is running and accessible!', 'success');
+            } catch (error) {
+                showResult(`❌ Backend connection failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function testLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                showResult('❌ Please enter both email and password', 'error');
+                return;
+            }
+
+            try {
+                showResult('🔄 Testing login...', 'info');
+                
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showResult(`✅ Login successful! Welcome ${data.data.user.name} (${data.data.user.role})`, 'success');
+                } else {
+                    showResult(`❌ Login failed: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Login request failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function checkUsers() {
+            try {
+                showResult('🔄 Checking users in database...', 'info');
+                
+                // First, let's try to login as admin to get a token
+                const loginResponse = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        email: 'admin@maintaste.com', 
+                        password: 'admin123' 
+                    })
+                });
+
+                const loginData = await loginResponse.json();
+                
+                if (loginData.success) {
+                    showResult(`✅ Test users are available in database! Admin login works.`, 'success');
+                } else {
+                    showResult(`❌ Test users might not exist. Error: ${loginData.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Database check failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-test backend on page load
+        window.onload = function() {
+            testBackend();
+        };
+    </script>
+</body>
+</html>
